@@ -9,7 +9,7 @@ try {
   const { data, files } = await build(repo, token);
   for (const { label, reason } of data.missing) console.log(`::warning::${label} left off the card: ${reason.replace(/\r?\n/g, " ")}`);
   const last = new Date(data.to).toISOString().slice(0, 10);
-  await publish({ repo, branch, files, token, message: `28 days to ${last}` });
+  await publish({ repo, branch, defaultBranch: data.defaultBranch, files, token, message: `28 days to ${last}` });
   console.log(`Published the card to the "${branch}" branch.`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,

@@ -29,12 +29,9 @@ function peopleSeries(commits, { from, middle, to }) {
   const now = new Map();
   const before = new Set();
   const machines = new Set();
-  // One commit can give an account away as a bot while another does not. Once a bot, always a bot.
-  const bots = new Set(commits.flatMap((c) => c.machines));
   for (const { time, people, machines: found } of commits) {
     if (time < from || time >= to) continue;
     for (const { who, login } of people) {
-      if (bots.has(login)) continue;
       days[Math.floor((time - from) / DAY_MS)].add(who);
       if (time >= middle) now.set(who, login);
       else before.add(who);

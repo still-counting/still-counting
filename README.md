@@ -26,7 +26,7 @@ It suits projects with regular activity. If yours is quiet, the card will say so
 - **Contributors:** people who wrote or co-wrote commits on the default branch. Known coding agents and accounts marked or named as bots are left out; a bot with an ordinary name cannot be told apart from a person. People without a linked GitHub account are counted by commit email, which is never published.
 - **Orange line:** the daily average for the matching week, 28 days earlier.
 
-If GitHub is having trouble, the last good card stays. If one kind of data is no longer available, only that tile is left off. It never shows a partial count.
+If GitHub is having trouble, the last good card stays. If one kind of data is no longer available, only that tile is left off. It never shows a partial count: a repo with more than 15,000 pull requests, issues or commits to read for one tile goes without that tile. Issues or pull requests that are switched off are left out too.
 
 ## Settings
 

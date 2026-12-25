@@ -19,8 +19,8 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 async function search(repo) {
   const part = (alias, type, a, b) => `${alias}:search(type:ISSUE,query:"repo:${repo} is:${type} created:${iso(a)}..${iso(b - DAY_MS)}"){issueCount}`;
   const { data } = await request(`${api}/graphql`, { token, method: "POST", body: { query:
-    `{${part("pulls", "pr", middle, to)}${part("pullsBefore", "pr", from, middle)}${part("issues", "issue", middle, to)}${part("issuesBefore", "issue", from, middle)}}` } });
-  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.issueCount]));
+    `{${part("pulls", "pr", middle, to)}${part("pullsBefore", "pr", from, middle)}${part("issues", "issue", middle, to)}${part("issuesBefore", "issue", from, middle)}repository(owner:"${repo.split("/")[0]}",name:"${repo.split("/")[1]}"){hasIssuesEnabled}}` } });
+  return Object.fromEntries(Object.entries(data).map(([k, v]) => (k === "repository" ? ["issuesOn", v.hasIssuesEnabled] : [k, v.issueCount])));
 }
 
 async function stars(repo) {
@@ -33,24 +33,25 @@ async function stars(repo) {
 
 /** First authors with an account. We also count co-authors, so every login here must be on our list. */
 async function authors(repo) {
-  const found = new Set();
-  for (let page = 1; page <= 30; page++) {
-    const list = await request(`${api}/repos/${repo}/commits?since=${new Date(middle).toISOString()}&until=${new Date(to - 1000).toISOString()}&per_page=100&page=${page}`, { token });
-    for (const c of list) if (c.author?.type === "User") found.add(c.author.login);
+  const found = new Map(); // login -> one of their commits
+  let oldPages = 0;
+  for (let page = 1; page <= 60 && oldPages < 2; page++) {
+    const list = await request(`${api}/repos/${repo}/commits?per_page=100&page=${page}`, { token });
+    const dates = list.map((c) => Date.parse(c.commit.committer.date));
+    oldPages = dates.some((d) => d >= middle) ? 0 : oldPages + 1;
+    list.forEach((c, i) => { if (dates[i] >= middle && dates[i] < to && c.author?.type === "User") found.set(c.author.login, c.sha); });
     if (list.length < 100) break;
   }
   return found;
 }
 
-/** Old commits can name an account that has since been deleted. We count those people by email instead. */
-async function isGone(login) {
-  try {
-    await request(`${api}/users/${encodeURIComponent(login)}`, { token });
-    return false;
-  } catch (err) {
-    if (err.status === 404) return true;
-    throw err;
-  }
+/** GitHub's two APIs can disagree on whether a commit belongs to an account (a deleted one, for example).
+ *  The card uses GraphQL. If GraphQL knows no account for this commit, we count the person by email. */
+async function isUnlinked(repo, sha) {
+  const [owner, name] = repo.split("/");
+  const { data } = await request(`${api}/graphql`, { token, method: "POST", body: { variables: { owner, name, sha }, query:
+    "query($owner:String!,$name:String!,$sha:String!){repository(owner:$owner,name:$name){object(expression:$sha){... on Commit{author{user{login}}}}}}" } });
+  return data.repository.object.author.user === null;
 }
 
 async function compare(repo) {
@@ -61,15 +62,17 @@ async function compare(repo) {
   same("stars", m.stars?.total, starTotal);
   same("pull requests", m.pulls?.total, s.pulls);
   same("pull requests before", m.pulls?.previousTotal, s.pullsBefore);
-  same("issues", m.issues?.total, s.issues);
-  same("issues before", m.issues?.previousTotal, s.issuesBefore);
+  if (s.issuesOn) {
+    same("issues", m.issues?.total, s.issues);
+    same("issues before", m.issues?.previousTotal, s.issuesBefore);
+  } else if (m.issues) wrong.push("issues are switched off, but the card shows them");
   const ours = new Set([...(m.commits?.logins ?? []), ...(m.commits?.machines ?? [])]);
-  const absent = [...names].filter((n) => !ours.has(n));
-  const gone = await Promise.all(absent.map(isGone));
-  const missing = absent.filter((_, i) => !gone[i]);
+  const absent = [...names.keys()].filter((n) => !ours.has(n));
+  const unlinked = await Promise.all(absent.map((n) => isUnlinked(repo, names.get(n))));
+  const missing = absent.filter((_, i) => !unlinked[i]);
   if (missing.length) wrong.push(`contributors missing: ${missing.join(", ")}`);
-  const deleted = absent.length - missing.length;
-  if (deleted > (m.commits?.withoutAccount ?? 0)) wrong.push(`${deleted} deleted accounts, but only ${m.commits?.withoutAccount} counted by email`);
+  const byEmail = absent.length - missing.length;
+  if (byEmail > (m.commits?.withoutAccount ?? 0)) wrong.push(`${byEmail} people without an account, but only ${m.commits?.withoutAccount} counted by email`);
   return { wrong, line: data.metrics.map((x) => x.total).join(" / ") };
 }
 

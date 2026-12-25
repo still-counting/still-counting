@@ -7,7 +7,7 @@
 | `contents: write` | Publish the card to its own branch |
 | `issues: read`, `pull-requests: read` | Count issues and pull requests |
 
-GitHub cannot limit write access to one branch. The code that writes is `src/publish.mjs`, and it writes only to the branch you choose. It refuses to replace a branch it did not create.
+GitHub cannot limit write access to one branch. The code that writes is `src/publish.mjs`, and it writes only to the branch you choose. It refuses to replace your main branch, or any branch it did not create.
 
 - It contacts GitHub's API and nothing else.
 - It has no dependencies and no build step. The code you read is the code that runs.

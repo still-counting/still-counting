@@ -4,7 +4,7 @@ import { renderCard } from "./src/card.mjs";
 
 // Set to the published repo (owner/name) when there is a release. Until then no setup is offered.
 const RELEASED = null;
-const MAX_PAGES = 15; // GitHub allows a visitor 60 requests an hour without signing in
+const MAX_PAGES = 10; // GitHub lists at most 1,000 items this way
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -82,7 +82,15 @@ async function openedSince(repo, from, progress) {
   return null;
 }
 
-async function preview(repo, progress) {
+function stars(weeks, win, createdAt) {
+  try {
+    return readStarWeeks(weeks, win, createdAt);
+  } catch {
+    return null; // the preview goes on without stars
+  }
+}
+
+async function preview({ full_name: repo, created_at: createdAt }, progress) {
   const win = windowFor();
   const [weeks, opened] = await Promise.all([api(`repos/${repo}/stargazers/history`), openedSince(repo, win.from, progress)]);
   $("setup").replaceChildren();
@@ -90,7 +98,7 @@ async function preview(repo, progress) {
     $("preview-card").replaceChildren();
     $("preview-note").textContent = "This repo is too busy to preview here. The Action can read far more, because it runs signed in.";
   } else {
-    const data = summarize({ repo, defaultBranch: null, stars: weeks && readStarWeeks(weeks), ...opened, commits: null, problems: {} }, win);
+    const data = summarize({ repo, defaultBranch: null, stars: stars(weeks, win, Date.parse(createdAt)), ...opened, commits: null, problems: {} }, win);
     const src = (theme) => URL.createObjectURL(new Blob([renderCard(data, theme)], { type: "image/svg+xml" }));
     $("preview-card").replaceChildren(
       el("source", { media: "(prefers-color-scheme: dark)", srcset: src("dark") }),
@@ -122,7 +130,7 @@ async function check(text) {
     const repo = info.full_name;
     history.replaceState(null, "", `?repo=${repo}`);
     await compare(repo);
-    await preview(repo, (page) => say(page > 1 ? `Reading more activity (page ${page})…` : "Drawing the preview…"));
+    await preview(info, (page) => say(page > 1 ? `Reading more activity (page ${page})…` : "Drawing the preview…"));
     say("");
   } catch (err) {
     if (!(err instanceof Problem)) console.error(err);
