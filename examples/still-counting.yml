@@ -13,5 +13,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Replace OWNER and the zeros with the published repo and its release commit.
-      - uses: OWNER/still-counting@0000000000000000000000000000000000000000 # v1.0.0
+      # Replace the zeros with the release commit.
+      - uses: saqibrafay/still-counting@0000000000000000000000000000000000000000 # v1.0.0
