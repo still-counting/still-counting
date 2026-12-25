@@ -1,0 +1,12 @@
+{
+  "name": "still-counting",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A README card showing a repo's last 28 days, drawn inside your own repo by GitHub Actions.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "preview": "node src/cli.mjs"
+  }
+}

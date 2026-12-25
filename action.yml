@@ -1,0 +1,15 @@
+name: still-counting
+description: A README card of your repo's last 28 days, with numbers anyone can check. No outside server.
+branding:
+  icon: bar-chart-2
+  color: blue
+inputs:
+  token:
+    description: Token used to read activity and publish the card. The built-in one is enough.
+    default: ${{ github.token }}
+  branch:
+    description: Branch that holds the card. It is replaced on every run.
+    default: still-counting
+runs:
+  using: node24
+  main: src/action.mjs
