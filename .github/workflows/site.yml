@@ -1,6 +1,12 @@
-# Publishes the checker page. Manual on purpose: it needs GitHub Pages switched on first.
+# Publishes the checker page, and counts its example projects again every day.
+# If a count fails or does not add up, the build stops and the last good page stays online.
 name: Checker page
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", "src/**", "scripts/build-site.mjs", ".github/workflows/site.yml"]
+  schedule:
+    - cron: "53 9 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node scripts/build-site.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

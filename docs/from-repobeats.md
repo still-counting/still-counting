@@ -1,6 +1,6 @@
 # Replace a Repobeats card
 
-Takes about three minutes. First compare your current card with GitHub on the checker page, to see whether switching is worth it.
+Takes about three minutes. First compare your current card with GitHub on [the checker page](https://still-counting.github.io/still-counting/), to see whether switching is worth it.
 
 ## What changes
 

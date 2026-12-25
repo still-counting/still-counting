@@ -2,9 +2,30 @@
 
 A README card of your repo's last 28 days: stars, pull requests, contributors and issues, each compared with the 28 days before. **Every number can be checked:** select the card to see where each one comes from on GitHub.
 
+<a href="https://still-counting.github.io/still-counting/"><img src="docs/images/marks.svg" alt="222 marks spell the number 222, then fall into 28 days. Each mark is one pull request opened in withastro/astro." width="100%"></a>
+
+**[Count any public repo](https://still-counting.github.io/still-counting/)**, with nothing to install.
+
+## The card
+
+This is what goes in your README. It follows the reader's light or dark mode.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.svg">
+  <img src="docs/images/card-light.svg" alt="Example card for withastro/astro: 741 stars, 222 pull requests opened, 34 contributors and 79 issues opened in 28 days" width="700">
+</picture>
+
 It runs in your own repo with GitHub Actions. There is no outside server.
 
-> **Not released yet.** The setup below works once version 1.0.0 is out. Until then, you can [preview the card for any public repo](https://still-counting.github.io/still-counting/).
+## Look inside the numbers
+
+On [the page](https://still-counting.github.io/still-counting/), every mark is one real pull request, issue or star. Point at a mark to see which pull request it is, or drag across some days to count just those.
+
+<a href="https://still-counting.github.io/still-counting/"><img src="docs/images/checker.png" alt="The page showing 28 days of withastro/astro as stacks of marks, with one pull request's title shown" width="100%"></a>
+
+*Examples counted on 25 December 2026. Astro is not connected with still-counting.*
+
+> **Not released yet.** The setup below works once version 1.0.0 is out.
 
 ## Set it up
 
