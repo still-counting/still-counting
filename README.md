@@ -20,6 +20,8 @@ It suits projects with regular activity. If yours is quiet, the card will say so
 
 ## How the numbers are counted
 
+They are read directly from your repo through GitHub's API, not from GitHub's public event feed, which can miss activity.
+
 - **Period:** the last 28 days that are complete, so the newest day shown is yesterday or the day before.
 - **Stars:** stars given in the period that are still there. GitHub's star days follow US Pacific time; everything else uses UTC.
 - **Pull requests and issues:** everything opened in the period, including by bots.
