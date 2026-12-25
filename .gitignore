@@ -1,4 +1,6 @@
 node_modules/
 preview/
-# Private planning notes: names projects we have not contacted.
+dist/
+# Private planning notes: name projects we have not contacted.
 PLAN.md
+notes/

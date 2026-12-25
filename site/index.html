@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' blob: data: https://repobeats.axiom.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Check your README activity card</title>
+<meta name="description" content="Compare the activity card in your README with GitHub's own numbers.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="checker.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Does your activity card match GitHub?</h1>
+    <p>Enter a public repo to see its README card next to GitHub's own count.</p>
+    <form id="form">
+      <label for="repo">Repo</label>
+      <div class="field">
+        <input id="repo" name="repo" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button id="go">Check</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+  </header>
+
+  <section id="compare" hidden>
+    <h2 id="compare-title"></h2>
+    <div id="cards"></div>
+    <h3>GitHub's count, last 30 days</h3>
+    <table>
+      <tbody id="counts"></tbody>
+    </table>
+    <p class="note" id="compare-note"></p>
+  </section>
+
+  <section id="preview" hidden>
+    <h2>The same repo, drawn by still-counting</h2>
+    <picture id="preview-card"></picture>
+    <p class="note" id="preview-note"></p>
+    <div id="setup"></div>
+  </section>
+
+  <footer>
+    <p>This page runs in your browser. It asks GitHub for public data, and loads the Repobeats image if the README has one. Nothing is stored.</p>
+  </footer>
+</main>
+<script type="module" src="checker.mjs"></script>
+</body>
+</html>
