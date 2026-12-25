@@ -2,6 +2,7 @@ import { windowFor, summarize, DAY_MS, DAYS } from "./src/stats.mjs";
 import { readStarWeeks } from "./src/github.mjs";
 import { renderCard, change } from "./src/card.mjs";
 import { Stage } from "./stage.mjs";
+import { icon } from "./icons.mjs";
 
 // Set to the published repo (owner/name) when there is a release. Until then no setup is offered.
 const RELEASED = null;
@@ -9,9 +10,9 @@ const HOME = "https://github.com/still-counting/still-counting";
 const MAX_PAGES = 10; // GitHub lists at most 1,000 items this way
 const EXAMPLES = ["withastro/astro", "sveltejs/svelte", "gofiber/fiber", "denoland/deno"];
 const WORDS = {
-  pulls: { tab: "Pull requests", one: "pull request", many: "pull requests", verb: "opened", path: "pulls", type: "pr" },
-  issues: { tab: "Issues", one: "issue", many: "issues", verb: "opened", path: "issues", type: "issue" },
-  stars: { tab: "Stars", one: "star", many: "stars", verb: "given" },
+  pulls: { tab: "Pull requests", one: "pull request", many: "pull requests", verb: "opened", path: "pulls", type: "pr", icon: "git-pull-request" },
+  issues: { tab: "Issues", one: "issue", many: "issues", verb: "opened", path: "issues", type: "issue", icon: "issue-opened" },
+  stars: { tab: "Stars", one: "star", many: "stars", verb: "given", icon: "star" },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,12 @@ const num = (n) => n.toLocaleString("en-US");
 const day = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-class Problem extends Error {}
+class Problem extends Error {
+  constructor(message, suggestions = []) {
+    super(message);
+    this.suggestions = suggestions;
+  }
+}
 
 async function api(path, accept = "application/vnd.github+json") {
   let res;
@@ -137,14 +143,14 @@ function readout() {
   if (stage.unit > 1) $("versus").append(` Each mark is ${stage.unit} ${word.many}, rounded.`);
   const query = `is:${word.type} created:${iso(first)}..${iso(last)}`;
   $("verify").replaceChildren(word.type
-    ? el("a", { href: `https://github.com/${repo}/${word.path}?q=${encodeURIComponent(query)}`, target: "_blank", rel: "noopener", textContent: "Check this count on GitHub" })
-    : el("a", { href: `https://github.com/${repo}/stargazers`, target: "_blank", rel: "noopener", textContent: "See who starred it on GitHub" }));
+    ? el("a", { href: `https://github.com/${repo}/${word.path}?q=${encodeURIComponent(query)}`, target: "_blank", rel: "noopener" }, icon("link-external"), "Check this count on GitHub")
+    : el("a", { href: `https://github.com/${repo}/stargazers`, target: "_blank", rel: "noopener" }, icon("link-external"), "See who starred it on GitHub"));
 
   const items = picked && word.type ? shown.byDay.slice(a, b + 1).flat() : [];
   $("hint").hidden = items.length > 0;
   $("list").hidden = !items.length;
   $("list").replaceChildren(...items.slice(0, 6).map(([, number, title]) => el("li", {},
-    el("a", { href: link(number), target: "_blank", rel: "noopener" }, el("span", { textContent: `#${number}` }), title))));
+    el("a", { href: link(number), target: "_blank", rel: "noopener" }, icon(word.icon), el("span", { textContent: `#${number}` }), title))));
   if (items.length > 6) $("list").append(el("li", {}, el("span", { textContent: `and ${num(items.length - 6)} more` })));
 
   $("stage").setAttribute("aria-valuenow", a + 1);
@@ -185,7 +191,7 @@ function present(source) {
   $("metrics").replaceChildren($("metrics").firstElementChild, ...keys.map((key) => {
     const input = el("input", { type: "radio", name: "metric", value: key, onchange: () => { clearTimeout(later); chooseMetric(key, true); } });
     const total = data.metrics.find((m) => m.key === key).total;
-    return el("label", {}, input, el("span", {}, `${WORDS[key].tab} `, el("b", { textContent: num(total) })));
+    return el("label", {}, input, el("span", {}, icon(WORDS[key].icon), `${WORDS[key].tab} `, el("b", { textContent: num(total) })));
   }));
   // Start with the first kind that has something to show.
   const first = keys.find((k) => data.metrics.find((m) => m.key === k).total > 0) ?? keys[0];
@@ -218,12 +224,25 @@ async function compare(repo, mine) {
   $("compare").hidden = false;
 }
 
+/** The same owner's repos whose names differ only in small ways, such as missing hyphens. */
+async function similar(wanted) {
+  const plain = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const [owner, name] = wanted.split("/");
+  const repos = await api(`users/${owner}/repos?per_page=100&sort=pushed`) ?? [];
+  const near = (repo) => { const a = plain(repo.name), b = plain(name); return a === b || (b.length > 3 && (a.includes(b) || (a.length > 3 && b.includes(a)))); };
+  return repos.filter(near).sort((a, b) => (plain(b.name) === plain(name)) - (plain(a.name) === plain(name))).slice(0, 2).map((repo) => repo.full_name);
+}
+
 let run = 0;
 async function check(text) {
   const mine = ++run;
-  const say = (message) => { if (mine === run) $("status").textContent = message; };
+  const say = (message, problem = false, suggestions = []) => {
+    if (mine !== run) return;
+    $("status").replaceChildren(...(problem ? [icon("alert")] : []), ...(message ? [el("span", {}, message, ...suggestions.flatMap((repo, i) => [i ? " or " : " ", el("button", { type: "button", textContent: repo, onclick: () => { $("repo").value = repo; check(repo); } })]), suggestions.length ? "?" : "")] : []));
+    $("repo").setAttribute("aria-invalid", problem);
+  };
   const wanted = parseRepo(text);
-  if (!wanted) return say("Enter a repo as owner/name, for example nodejs/node.");
+  if (!wanted) return say("Enter a repo as owner/name, for example nodejs/node.", true);
   const sample = EXAMPLES.find((r) => r.toLowerCase() === wanted.toLowerCase());
   $("go").disabled = true;
   try {
@@ -234,7 +253,11 @@ async function check(text) {
     } else {
       say("Asking GitHub…");
       info = await api(`repos/${wanted}`);
-      if (!info) throw new Problem(`GitHub has no public repo called ${wanted}. Check the spelling. Private repos cannot be counted here.`);
+      if (!info) {
+        const near = await similar(wanted);
+        throw near.length ? new Problem(`There is no public repo called ${wanted}. Did you mean`, near)
+          : new Problem(`There is no public repo called ${wanted}. Check the spelling. Private repos cannot be counted here.`);
+      }
       clearTimeout(later);
       stage.drain();
       source = await live(info, (page) => say(page > 1 ? `Reading more activity, page ${page}…` : "Reading pull requests and issues…"));
@@ -249,7 +272,7 @@ async function check(text) {
   } catch (err) {
     if (mine !== run) return;
     if (!(err instanceof Problem)) console.error(err);
-    say(err instanceof Problem ? err.message : "Something went wrong on this page. Reload it and try again.");
+    say(err instanceof Problem ? err.message : "Something went wrong on this page. Reload it and try again.", true, err.suggestions);
     // Put back what was there, so the page is never left empty.
     if (shown && stage.marks.every((m) => m.leaving)) chooseMetric(metric, true);
   } finally {
@@ -270,7 +293,9 @@ $("toggle").addEventListener("click", () => {
 $("cut").addEventListener("input", (event) => $("wipe").style.setProperty("--cut", `${event.target.value}%`));
 $("setup").append(RELEASED
   ? el("a", { href: `https://github.com/${RELEASED}#set-it-up`, textContent: "Add this card to your repo" })
-  : el("p", {}, "Version 1.0.0 isn't out yet. ", el("a", { href: HOME, textContent: "Watch the repo" }), " to hear when it is."));
+  : el("p", {}, "Version 1.0.0 isn't out yet. ", el("a", { href: HOME }, icon("eye"), "Watch the repo"), " to hear when it is."));
+
+$("github").prepend(icon("mark-github"));
 
 // Pointing, dragging and keys on the marks.
 const canvas = $("stage");
@@ -292,7 +317,7 @@ function point(event) {
   tip.hidden = !stage.hover;
   if (stage.hover) {
     const when = day(shown.data.from + d * DAY_MS), count = current().daily[d];
-    tip.replaceChildren(item ? item[2] : `${num(count)} ${count === 1 ? word.one : word.many}`, el("small", { textContent: item ? `#${item[1]}, ${when}` : when }));
+    tip.replaceChildren(icon(word.icon), item ? item[2] : `${num(count)} ${count === 1 ? word.one : word.many}`, el("small", { textContent: item ? `#${item[1]}, ${when}` : when }));
     const pad = parseFloat(getComputedStyle(canvas.parentElement).paddingLeft);
     const left = Math.min(Math.max(0, x - tip.offsetWidth / 2), stage.w - tip.offsetWidth) + pad;
     const above = (mark?.y ?? y) - tip.offsetHeight - 12;
