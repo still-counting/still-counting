@@ -3,7 +3,7 @@ import { DAY_MS, DAYS } from "./stats.mjs";
 import { change } from "./card.mjs";
 
 // Set this once the project has a public home. Until then the page carries no link to it.
-const HOMEPAGE = null;
+const HOMEPAGE = "https://github.com/still-counting/still-counting";
 
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const num = (n) => n.toLocaleString("en-US");

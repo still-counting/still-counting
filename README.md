@@ -4,7 +4,7 @@ A README card of your repo's last 28 days: stars, pull requests, contributors an
 
 It runs in your own repo with GitHub Actions. There is no outside server.
 
-> Not published yet. The setup below works once there is a release.
+> **Not released yet.** The setup below works once version 1.0.0 is out. Until then, you can [preview the card for any public repo](https://still-counting.github.io/still-counting/).
 
 ## Set it up
 
