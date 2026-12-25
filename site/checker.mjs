@@ -10,9 +10,9 @@ const HOME = "https://github.com/still-counting/still-counting";
 const MAX_PAGES = 10; // GitHub lists at most 1,000 items this way
 const EXAMPLES = ["withastro/astro", "sveltejs/svelte", "gofiber/fiber", "denoland/deno"];
 const WORDS = {
-  pulls: { tab: "Pull requests", one: "pull request", many: "pull requests", verb: "opened", path: "pulls", type: "pr", icon: "git-pull-request" },
-  issues: { tab: "Issues", one: "issue", many: "issues", verb: "opened", path: "issues", type: "issue", icon: "issue-opened" },
-  stars: { tab: "Stars", one: "star", many: "stars", verb: "given", icon: "star" },
+  pulls: { tab: "Pull requests", one: "pull request", many: "pull requests", verb: "opened", path: "pulls", type: "pr" },
+  issues: { tab: "Issues", one: "issue", many: "issues", verb: "opened", path: "issues", type: "issue" },
+  stars: { tab: "Stars", one: "star", many: "stars", verb: "given" },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -150,7 +150,7 @@ function readout() {
   $("hint").hidden = items.length > 0;
   $("list").hidden = !items.length;
   $("list").replaceChildren(...items.slice(0, 6).map(([, number, title]) => el("li", {},
-    el("a", { href: link(number), target: "_blank", rel: "noopener" }, icon(word.icon), el("span", { textContent: `#${number}` }), title))));
+    el("a", { href: link(number), target: "_blank", rel: "noopener" }, icon(metric), el("span", { textContent: `#${number}` }), title))));
   if (items.length > 6) $("list").append(el("li", {}, el("span", { textContent: `and ${num(items.length - 6)} more` })));
 
   $("stage").setAttribute("aria-valuenow", a + 1);
@@ -191,7 +191,7 @@ function present(source) {
   $("metrics").replaceChildren($("metrics").firstElementChild, ...keys.map((key) => {
     const input = el("input", { type: "radio", name: "metric", value: key, onchange: () => { clearTimeout(later); chooseMetric(key, true); } });
     const total = data.metrics.find((m) => m.key === key).total;
-    return el("label", {}, input, el("span", {}, icon(WORDS[key].icon), `${WORDS[key].tab} `, el("b", { textContent: num(total) })));
+    return el("label", {}, input, el("span", {}, icon(key), `${WORDS[key].tab} `, el("b", { textContent: num(total) })));
   }));
   // Start with the first kind that has something to show.
   const first = keys.find((k) => data.metrics.find((m) => m.key === k).total > 0) ?? keys[0];
@@ -317,7 +317,7 @@ function point(event) {
   tip.hidden = !stage.hover;
   if (stage.hover) {
     const when = day(shown.data.from + d * DAY_MS), count = current().daily[d];
-    tip.replaceChildren(icon(word.icon), item ? item[2] : `${num(count)} ${count === 1 ? word.one : word.many}`, el("small", { textContent: item ? `#${item[1]}, ${when}` : when }));
+    tip.replaceChildren(icon(metric), item ? item[2] : `${num(count)} ${count === 1 ? word.one : word.many}`, el("small", { textContent: item ? `#${item[1]}, ${when}` : when }));
     const pad = parseFloat(getComputedStyle(canvas.parentElement).paddingLeft);
     const left = Math.min(Math.max(0, x - tip.offsetWidth / 2), stage.w - tip.offsetWidth) + pad;
     const above = (mark?.y ?? y) - tip.offsetHeight - 12;

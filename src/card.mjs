@@ -1,5 +1,6 @@
 // Draws the card. An SVG shown in a README cannot load fonts or run scripts, so this uses neither.
 import { DAYS } from "./stats.mjs";
+import { ICONS } from "./icons.mjs";
 
 export const THEMES = {
   light: { surface: "#ffffff", border: "#d1d9e0", ink: "#1f2328", muted: "#59636e", bar: "#007a99", rest: "#dfe5ea", before: "#a4501f" },
@@ -8,7 +9,8 @@ export const THEMES = {
 
 const W = 700, PAD = 24;
 const COL = [PAD, 366], ROW = [66, 148];
-const CHART = { x: 132, h: 50, bar: 4, gap: 2, weekGap: 6 };
+const CHART = { x: 132, y: 16, h: 44, // starts below the label, so a long label never runs into it
+  bar: 4, gap: 2, weekGap: 6 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const num = (n) => n.toLocaleString("en-US");
@@ -54,10 +56,11 @@ export function renderCard(data, theme = "light") {
 
   const cells = data.metrics.map((m, i) => {
     const x = COL[i % 2], y = ROW[i >> 1];
-    return `<text x="${x}" y="${y + 10}" class="label">${esc(m.label)}</text>`
+    return `<path transform="translate(${x} ${y - 2}) scale(.875)" d="${ICONS[m.key]}" fill="${t.muted}"/>`
+      + `<text x="${x + 20}" y="${y + 10}" class="label">${esc(m.label)}</text>`
       + `<text x="${x}" y="${y + 42}" class="value">${num(m.total)}</text>`
       + `<text x="${x}" y="${y + 60}" class="small">${change(m)}</text>`
-      + chart(m, x + CHART.x, y + 10, t);
+      + chart(m, x + CHART.x, y + CHART.y, t);
   }).join("\n");
 
   const H = 98 + Math.ceil(data.metrics.length / 2) * 82;

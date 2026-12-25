@@ -66,7 +66,8 @@ test("change wording", () => {
 
 test("a quiet repo looks quiet", () => {
   const svg = renderCard(summarize({ ...empty, stars: [{ time: win.middle, count: 1 }] }, win));
-  assert.match(svg, /height="12.5"/); // one star is a quarter of the 50px chart
+  assert.match(svg, /height="11"/); // one star is a quarter of the 44px chart
+  assert.equal(svg.match(/scale\(\.875\)" d="M/g).length, 4); // every number has its icon
   assert.equal(svg.match(/stroke-width="1.5"/g).length, 1); // only the legend's line
 });
 

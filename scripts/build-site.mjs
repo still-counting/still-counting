@@ -39,7 +39,7 @@ const examples = await Promise.all(repos.map(async (repo) => {
 rmSync(`${root}/dist`, { recursive: true, force: true });
 // Browsers keep these files for a while. A folder named after their contents means a visitor
 // always gets one matching set, never a mix of old and new.
-const shared = ["stats", "card", "github"].map((f) => `src/${f}.mjs`);
+const shared = ["stats", "card", "icons", "github"].map((f) => `src/${f}.mjs`);
 const own = readdirSync(`${root}/site`, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
   .map((f) => `${f.parentPath}/${f.name}`.replaceAll("\\", "/")).sort();
 const hash = createHash("sha256");
@@ -50,6 +50,7 @@ mkdirSync(`${root}/dist/${folder}/src`, { recursive: true });
 mkdirSync(`${root}/dist/examples`);
 cpSync(`${root}/site`, `${root}/dist/${folder}`, { recursive: true });
 rmSync(`${root}/dist/${folder}/index.html`);
+cpSync(`${root}/LICENSE-octicons.txt`, `${root}/dist/${folder}/LICENSE-octicons.txt`);
 for (const f of shared) cpSync(`${root}/${f}`, `${root}/dist/${folder}/${f}`);
 cpSync(`${root}/site/og.png`, `${root}/dist/og.png`); // social sites need one lasting address
 const html = readFileSync(`${root}/site/index.html`, "utf8")
