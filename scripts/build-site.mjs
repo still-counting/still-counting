@@ -1,6 +1,7 @@
 // Puts the checker page into dist/: its own files, the modules it shares with the Action, and freshly counted examples.
 // Usage: node scripts/build-site.mjs   (needs GITHUB_TOKEN)
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "../src/build.mjs";
 import { DAY_MS } from "../src/stats.mjs";
@@ -36,9 +37,23 @@ const examples = await Promise.all(repos.map(async (repo) => {
 }));
 
 rmSync(`${root}/dist`, { recursive: true, force: true });
-mkdirSync(`${root}/dist/src`, { recursive: true });
+// Browsers keep these files for a while. A folder named after their contents means a visitor
+// always gets one matching set, never a mix of old and new.
+const shared = ["stats", "card", "github"].map((f) => `src/${f}.mjs`);
+const own = readdirSync(`${root}/site`, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+  .map((f) => `${f.parentPath}/${f.name}`.replaceAll("\\", "/")).sort();
+const hash = createHash("sha256");
+for (const f of [...own, ...shared.map((f) => `${root}/${f}`)]) hash.update(readFileSync(f));
+const folder = `v/${hash.digest("hex").slice(0, 12)}`;
+
+mkdirSync(`${root}/dist/${folder}/src`, { recursive: true });
 mkdirSync(`${root}/dist/examples`);
-cpSync(`${root}/site`, `${root}/dist`, { recursive: true });
-for (const f of ["stats", "card", "github"]) cpSync(`${root}/src/${f}.mjs`, `${root}/dist/src/${f}.mjs`);
+cpSync(`${root}/site`, `${root}/dist/${folder}`, { recursive: true });
+rmSync(`${root}/dist/${folder}/index.html`);
+for (const f of shared) cpSync(`${root}/${f}`, `${root}/dist/${folder}/${f}`);
+cpSync(`${root}/site/og.png`, `${root}/dist/og.png`); // social sites need one lasting address
+const html = readFileSync(`${root}/site/index.html`, "utf8")
+  .replace(/(href|src)="(?!https?:)([^"]+)"/g, (_, attribute, file) => `${attribute}="${folder}/${file}"`);
+writeFileSync(`${root}/dist/index.html`, html);
 examples.forEach((e, i) => writeFileSync(`${root}/dist/examples/${repos[i].replace("/", "--")}.json`, JSON.stringify(e)));
 console.log(examples.map((e) => `${e.data.repo}: ${e.items.pulls.length} pull requests, ${e.items.issues.length} issues`).join("\n"));
