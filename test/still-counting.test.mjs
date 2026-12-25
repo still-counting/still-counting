@@ -8,7 +8,7 @@ import { renderCard, change } from "../src/card.mjs";
 import { renderProof } from "../src/proof.mjs";
 import { publish } from "../src/publish.mjs";
 import { request, peopleIn, readStarWeeks, cleanToken } from "../src/github.mjs";
-import { build } from "../src/build.mjs";
+import { build, snippet } from "../src/build.mjs";
 
 const NOW = Date.UTC(2026, 11, 25, 9, 30);
 const win = windowFor(NOW);
@@ -270,10 +270,16 @@ test("blocked writes name the setting to change", async (t) => {
   await assert.rejects(publish(args(await blocked(422, "Repository rule violations found"))), /Settings > Rules/);
 });
 
+test("the snippet uses an address that also works in a private repo", () => {
+  const html = snippet("a/b", "still-counting");
+  for (const mode of ["light", "dark"]) assert.ok(html.includes(`"https://github.com/a/b/raw/still-counting/card-${mode}.svg"`));
+  assert.ok(html.includes('href="https://github.com/a/b/tree/still-counting"'));
+});
+
 test("the project keeps its promises: no dependencies, only GitHub contacted", () => {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.equal(pkg.dependencies ?? pkg.devDependencies, undefined);
   const hosts = ["github", "stats", "card", "proof", "publish", "build", "action"].flatMap((f) =>
     [...readFileSync(`src/${f}.mjs`, "utf8").matchAll(/https?:\/\/([\w.]+)/g)].map((m) => m[1]));
-  assert.deepEqual([...new Set(hosts)].sort(), ["api.github.com", "github.com", "raw.githubusercontent.com", "www.w3.org"]);
+  assert.deepEqual([...new Set(hosts)].sort(), ["api.github.com", "github.com", "www.w3.org"]);
 });

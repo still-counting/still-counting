@@ -63,7 +63,7 @@ If GitHub is having trouble, the last good card stays. If one kind of data is no
 - **"The workflow may not write to this repo":** check that the workflow has `permissions: contents: write`.
 - **"A branch rule blocked…":** in Settings > Rules, exclude the `still-counting` branch from rules that cover all branches.
 - **The card stopped updating:** GitHub can pause schedules in public repos after 60 days without activity. Open the workflow in the Actions tab and enable it.
-- **Private repos** are not supported.
+- **Private repos** work too. Only people who can open the repo see the card, and the link to check stars opens only for public repos.
 
 ## Remove it
 

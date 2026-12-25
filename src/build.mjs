@@ -19,7 +19,8 @@ export async function build(repo, token, now = Date.now()) {
 }
 
 export const snippet = (repo, branch) => {
-  const url = (mode) => `https://raw.githubusercontent.com/${repo}/${branch}/card-${mode}.svg`;
+  // github.com, not raw.githubusercontent.com: only this address also shows the card in a private repo.
+  const url = (mode) => `https://github.com/${repo}/raw/${branch}/card-${mode}.svg`;
   return `<a href="https://github.com/${repo}/tree/${branch}">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="${url("dark")}">
