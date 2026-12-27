@@ -1,6 +1,6 @@
 {
   "name": "still-counting",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "A README card showing a repo's last 28 days, drawn inside your own repo by GitHub Actions.",
   "type": "module",

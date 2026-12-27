@@ -25,15 +25,13 @@ On [the page](https://still-counting.github.io/still-counting/), every mark is o
 
 *Examples counted on 25 December 2026. Astro is not connected with still-counting.*
 
-> **Not released yet.** The setup below works once version 1.0.0 is out.
-
 ## Set it up
 
-1. Copy [`examples/still-counting.yml`](examples/still-counting.yml) to `.github/workflows/`.
+1. Copy [`examples/still-counting.yml`](https://github.com/still-counting/still-counting/blob/main/examples/still-counting.yml) to `.github/workflows/`.
 2. Open the Actions tab, choose **README card** and run it once.
 3. Paste the snippet from the run's summary into your README.
 
-The card updates daily. It lives on its own `still-counting` branch, which holds one commit and is replaced each time. Your other branches are never touched.
+The card updates daily, though GitHub can start the run several hours late. It lives on its own `still-counting` branch, which holds one commit and is replaced each time. Your other branches are never touched.
 
 ## Is it right for your project?
 
