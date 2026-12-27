@@ -5,7 +5,7 @@ import { Stage } from "./stage.mjs";
 import { icon } from "./icons.mjs";
 
 // Set to the published repo (owner/name) when there is a release. Until then no setup is offered.
-const RELEASED = null;
+const RELEASED = "still-counting/still-counting";
 const HOME = "https://github.com/still-counting/still-counting";
 const MAX_PAGES = 10; // GitHub lists at most 1,000 items this way
 const EXAMPLES = ["withastro/astro", "sveltejs/svelte", "gofiber/fiber", "denoland/deno"];

@@ -13,5 +13,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Replace the zeros with the release commit.
-      - uses: still-counting/still-counting@0000000000000000000000000000000000000000 # v1.0.0
+      - uses: still-counting/still-counting@26a01d03d0c7f830d26a1ff7e58cef0fa043006c # v1.0.0
